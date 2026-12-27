@@ -1,6 +1,6 @@
 # Audio Visualizer Studio (V3)
 
-A zero-dependency, 100% client-side **Multi-Aspect (`16:9` YouTube, `9:16` Shorts/TikTok, `1:1` Square) Audio-Reactive Visualizer & Video Exporter** built for **11 Monthly Listeners** full-track releases and short-form lyric doorways.
+A zero-dependency, 100% client-side **Multi-Aspect (`16:9` YouTube, `9:16` Shorts/TikTok, `1:1` Square) Audio-Reactive Visualizer & Video Exporter** built for music full-track releases and short-form lyric doorways.
 
 ## What's New in V3
 - **Live Artwork Pixel Eyedropper + Hex Picker:** Click **Pick From Art** and click any pixel directly on your loaded cover artwork (spotlight, chalk, amber pin-line, barbell steel) to match the waveform, glow, and floating chalk particles instantaneously—plus one-click **Chalk (`#FFFFFF`)**, **Amber (`#C69764`)**, **Steel (`#8E9AA6`)**, and **Ember (`#FF7A1A`)** presets.
