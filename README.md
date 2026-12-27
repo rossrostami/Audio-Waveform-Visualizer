@@ -1,4 +1,4 @@
-# 11ML Audio Visualizer Studio (V3)
+# Audio Visualizer Studio (V3)
 
 A zero-dependency, 100% client-side **Multi-Aspect (`16:9` YouTube, `9:16` Shorts/TikTok, `1:1` Square) Audio-Reactive Visualizer & Video Exporter** built for **11 Monthly Listeners** full-track releases and short-form lyric doorways.
 
