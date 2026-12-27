@@ -6,21 +6,23 @@
   <title>Audio Visualizer Tool</title>
   <style>
     :root {
-      --bg: #0b0a09;
-      --panel: #151311;
-      --panel-2: #1d1a17;
-      --border: #2c2621;
-      --accent: #c69764;
-      --accent-hot: #e8c396;
-      --text: #f5efe6;
-      --muted: #9e9284;
-      --danger: #ff4d4d;
+      color-scheme: dark;
+      accent-color: var(--accent);
+      --bg: #090f18;
+      --panel: #101824;
+      --panel-2: #182332;
+      --border: #334458;
+      --accent: #5ee0cd;
+      --accent-hot: #96eee2;
+      --text: #f1f6fc;
+      --muted: #b6c6da;
+      --danger: #ff879b;
       --success: #3ddc84;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at 60% 20%, #191613 0%, var(--bg) 68%);
+      background: radial-gradient(circle at 60% 20%, #182d40 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
@@ -31,7 +33,7 @@
       min-height: 58px;
       padding: 8px 20px;
       border-bottom: 1px solid var(--border);
-      background: rgba(18, 15, 13, 0.92);
+      background: rgba(13, 21, 33, 0.92);
       backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
@@ -79,27 +81,27 @@
       align-items: center;
       gap: 6px;
     }
-    button:hover:not(:disabled) {
+    button:not(.primary):not(.active-toggle):hover:not(:disabled) {
       border-color: var(--accent);
-      background: #25211d;
+      background: #26394d;
     }
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
     button.primary {
-      background: linear-gradient(135deg, #d4a36e, #9f6f3c);
-      border-color: #e8c396;
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(198, 151, 100, 0.28);
+      background: linear-gradient(135deg, #8ff1de, #50d3c7);
+      border-color: #96eee2;
+      color: #052c30;
+      box-shadow: 0 4px 16px rgba(94, 224, 205, 0.28);
     }
     button.primary:hover:not(:disabled) {
       filter: brightness(1.08);
     }
     button.active-toggle {
       border-color: var(--accent-hot);
-      background: rgba(198, 151, 100, 0.2);
-      color: #ffe2be;
+      background: rgba(94, 224, 205, 0.2);
+      color: #c4fff4;
     }
     main {
       flex: 1;
@@ -133,7 +135,7 @@
       gap: 10px;
     }
     .card-title {
-      font-size: 11.5px;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--accent-hot);
@@ -143,18 +145,18 @@
       align-items: center;
     }
     .dropzone {
-      border: 1.5px dashed #3d362f;
+      border: 1.5px dashed #597087;
       border-radius: 9px;
       padding: 11px;
       text-align: center;
       cursor: pointer;
       transition: border-color 0.16s, background 0.16s;
-      background: rgba(0, 0, 0, 0.22);
+      background: #111c2b;
       position: relative;
     }
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--accent);
-      background: rgba(198, 151, 100, 0.08);
+      background: rgba(94, 224, 205, 0.08);
     }
     .dropzone input[type="file"] {
       position: absolute;
@@ -168,14 +170,14 @@
       color: var(--text);
     }
     .drop-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
       margin-top: 3px;
-      word-break: break-all;
+      overflow-wrap: anywhere;
     }
     .row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0,1fr));
       gap: 8px;
     }
     .ratio-btns {
@@ -186,17 +188,17 @@
     .ratio-btns button {
       justify-content: center;
       padding: 7px 6px;
-      font-size: 11.5px;
+      font-size: 12px;
     }
     label.field {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
     }
     input[type="number"], input[type="text"], select {
-      background: #100e0c;
+      background: #0d1622;
       border: 1px solid var(--border);
       color: var(--text);
       padding: 7px 9px;
@@ -220,7 +222,7 @@
       width: 36px;
       height: 32px;
       border-radius: 7px;
-      background: #100e0c;
+      background: #0d1622;
       cursor: pointer;
       padding: 2px;
     }
@@ -233,7 +235,7 @@
     }
     .swatch-btn {
       padding: 6px 5px;
-      font-size: 11px;
+      font-size: 12px;
       justify-content: center;
       gap: 5px;
     }
@@ -245,10 +247,10 @@
       flex-shrink: 0;
     }
     .eyedrop-hint {
-      font-size: 11px;
-      color: #ffd39b;
-      background: rgba(198, 151, 100, 0.14);
-      border: 1px dashed rgba(232, 195, 150, 0.45);
+      font-size: 12px;
+      color: #c4fff4;
+      background: rgba(94, 224, 205, 0.14);
+      border: 1px dashed rgba(150, 238, 226, 0.45);
       padding: 6px 8px;
       border-radius: 7px;
       text-align: center;
@@ -256,10 +258,10 @@
     }
     .eyedrop-hint.visible { display: block; }
     .slice-readout {
-      font-size: 11.5px;
-      color: #ffe2be;
-      background: rgba(198, 151, 100, 0.12);
-      border: 1px solid rgba(198, 151, 100, 0.28);
+      font-size: 12px;
+      color: #c4fff4;
+      background: rgba(94, 224, 205, 0.12);
+      border: 1px solid rgba(94, 224, 205, 0.28);
       padding: 6px 9px;
       border-radius: 7px;
       text-align: center;
@@ -269,7 +271,7 @@
     #waveOverview {
       width: 100%;
       height: 54px;
-      background: #0e0c0a;
+      background: #0d1622;
       border-radius: 7px;
       border: 1px solid var(--border);
       cursor: pointer;
@@ -283,7 +285,7 @@
     .preset-btns button {
       justify-content: center;
       padding: 6px 7px;
-      font-size: 11px;
+      font-size: 12px;
     }
     .stage-wrap {
       display: flex;
@@ -300,7 +302,7 @@
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.78), 0 0 0 1px var(--border);
-      background: #070605;
+      background: #080f18;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -349,11 +351,11 @@
       position: absolute;
       top: 38%; right: 0; bottom: 18%;
       width: 16%;
-      background: rgba(255, 165, 0, 0.15);
-      border-left: 1px dashed rgba(255, 190, 90, 0.75);
+      background: rgba(138, 155, 255, 0.15);
+      border-left: 1px dashed rgba(182, 199, 255, 0.75);
       display: flex; align-items: center; justify-content: center;
       writing-mode: vertical-rl;
-      color: #ffd599;
+      color: #d6dfff;
     }
     .safe-bottom {
       position: absolute;
@@ -380,7 +382,7 @@
     .progress-track {
       width: 140px;
       height: 6px;
-      background: #241f1b;
+      background: #314257;
       border-radius: 99px;
       overflow: hidden;
     }
@@ -401,7 +403,7 @@
       margin-top: auto;
       padding-top: 12px;
       border-top: 1px solid var(--border);
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--muted);
       text-align: center;
       line-height: 1.45;
@@ -412,6 +414,33 @@
       font-weight: 600;
     }
     .footer-credit a:hover { text-decoration: underline; }
+    aside { scrollbar-color: #526780 var(--panel); scrollbar-width: thin; }
+    .card-title { gap: 8px; letter-spacing: .055em; }
+    #hexBadge, #totalDurLabel { flex-shrink: 0; }
+    .field, select, .row > * { min-width: 0; }
+    .range-caption { display: flex; justify-content: space-between; gap: 4px; align-items: baseline; }
+    .range-caption strong { color: var(--accent-hot); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    button:not(.primary):not(.active-toggle), input[type="number"], input[type="text"], select { border-color: #465c74; }
+    button:not(.primary):not(.active-toggle) { background-color: #203044; }
+    button.active-toggle:hover:not(:disabled) { background: rgba(94,224,205,.27); }
+    button:focus-visible, input:focus-visible, select:focus-visible, .dropzone:focus-within {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    .color-bar input[type="color"] { flex: none; }
+    #hexInput { min-width: 0; flex: 1; }
+    .dropzone input[type="file"] { width: 100%; height: 100%; }
+    .top-actions button.primary { font-weight: 700; }
+    @media (max-width: 400px) {
+      aside { padding: 10px; }
+      .card { padding: 10px; }
+      .swatch-row { grid-template-columns: repeat(2, 1fr); }
+      .color-bar { flex-wrap: wrap; }
+      #hexInput { min-width: 85px; }
+      #btnEyedropper { padding-inline: 8px; }
+      .row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .ratio-btns { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      main { grid-template-columns: minmax(0,1fr); }
+    }
   </style>
 </head>
 <body>
@@ -491,7 +520,7 @@
           </button>
         </div>
         <label class="field">
-          Waveform Opacity (<span id="opacityVal">85</span>%)
+          <span class="range-caption">Waveform Opacity<strong><span id="opacityVal">85</span>%</strong></span>
           <input type="range" id="opacityRange" min="20" max="100" step="1" value="85" />
         </label>
       </div>
@@ -532,26 +561,26 @@
           </select>
         </label>
         <label class="field">
-          Vertical Position (<span id="posVal">88</span>% height)
+          <span class="range-caption">Vertical Position<strong><span id="posVal">88</span>%</strong></span>
           <input type="range" id="yPosRange" min="10" max="96" value="88" />
         </label>
         <div class="row">
           <label class="field">
-            Wave Intensity (<span id="gainVal">1.25</span>x)
+            <span class="range-caption">Wave Intensity<strong><span id="gainVal">1.25</span>x</strong></span>
             <input type="range" id="gainRange" min="0.4" max="2.5" step="0.05" value="1.25" />
           </label>
           <label class="field">
-            Bass Camera Punch (<span id="zoomVal">1.5</span>%)
+            <span class="range-caption">Bass Camera Punch<strong><span id="zoomVal">1.5</span>%</strong></span>
             <input type="range" id="zoomRange" min="0" max="8" step="0.5" value="1.5" />
           </label>
         </div>
         <div class="row">
           <label class="field">
-            Chalk / Sparks (<span id="sparkVal">25</span>)
+            <span class="range-caption">Chalk / Sparks<strong><span id="sparkVal">25</span></strong></span>
             <input type="range" id="sparkRange" min="0" max="140" step="5" value="25" />
           </label>
           <label class="field">
-            Bass Center Glow (<span id="glowVal">12</span>%)
+            <span class="range-caption">Bass Center Glow<strong><span id="glowVal">12</span>%</strong></span>
             <input type="range" id="glowRange" min="0" max="100" step="2" value="12" />
           </label>
         </div>
@@ -930,12 +959,12 @@
     function drawWaveformOverview() {
       const w = waveCanvas.width;
       const h = waveCanvas.height;
-      waveCtx.fillStyle = '#0d0b09';
+      waveCtx.fillStyle = '#0d1622';
       waveCtx.fillRect(0, 0, w, h);
 
       if (!decodedBuffer) {
-        waveCtx.fillStyle = '#5c5248';
-        waveCtx.font = '11px sans-serif';
+        waveCtx.fillStyle = '#a9bdd3';
+        waveCtx.font = '12px sans-serif';
         waveCtx.textAlign = 'center';
         waveCtx.fillText('Load a WAV or MP3 to select a clip', w / 2, h / 2 + 4);
         return;
@@ -951,7 +980,7 @@
           if (v > max) max = v;
         }
         const barH = Math.max(2, max * (h - 8));
-        waveCtx.fillStyle = '#595047';
+        waveCtx.fillStyle = '#7d98b5';
         waveCtx.fillRect(x, (h - barH) / 2, 1, barH);
       }
 
