@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>11ML Audio Visualizer Studio V3 — 16:9 / 9:16 / 1:1</title>
+  <title>Audio Visualizer Tool</title>
   <style>
     :root {
       --bg: #0b0a09;
@@ -418,7 +418,7 @@
   <header>
     <div class="brand">
       <div class="brand-dot" id="brandDot"></div>
-      <span>11ML VISUALIZER STUDIO <span class="sub" id="resHeaderLabel">V3 • 1920×1080 (16:9 YouTube)</span></span>
+      <span>Audio Visualizer Tool <span class="sub" id="resHeaderLabel">V3 • 1920×1080 (16:9 YouTube)</span></span>
     </div>
     <div class="top-actions">
       <button id="btnSynth">🥁 Test Drum Beat</button>
@@ -441,7 +441,7 @@
         <div class="dropzone" id="artDrop">
           <input type="file" id="artInput" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" />
           <div class="drop-label">🖼️ / 🎬 Drop Background Image or Video</div>
-          <div class="drop-sub" id="artName">Default dark gym spotlight stage active</div>
+          <div class="drop-sub" id="artName">Default spotlight background</div>
         </div>
         <div class="row" id="videoControlsRow" style="display:none;">
           <label class="field">
@@ -477,16 +477,16 @@
         </div>
         <div class="eyedrop-hint" id="eyedropHint">Click anywhere on the preview canvas to sample that exact pixel color (Esc to cancel)</div>
         <div class="swatch-row">
-          <button type="button" class="swatch-btn" data-color="#FFFFFF" title="Crisp Chalk White (Add More Weight Title)">
+          <button type="button" class="swatch-btn" data-color="#FFFFFF" title="Chalk White">
             <span class="swatch-chip" style="background:#FFFFFF;"></span>Chalk
           </button>
           <button type="button" class="swatch-btn" data-color="#C69764" title="Warm Amber-Gold (Title Outer Pin-Line)">
             <span class="swatch-chip" style="background:#C69764;"></span>Amber
           </button>
-          <button type="button" class="swatch-btn" data-color="#8E9AA6" title="Cold Barbell Steel">
+          <button type="button" class="swatch-btn" data-color="#8E9AA6" title="Steel Gray">
             <span class="swatch-chip" style="background:#8E9AA6;"></span>Steel
           </button>
-          <button type="button" class="swatch-btn" data-color="#FF7A1A" title="Original Afro-Tech Ember Orange">
+          <button type="button" class="swatch-btn" data-color="#FF7A1A" title="Ember Orange">
             <span class="swatch-chip" style="background:#FF7A1A;"></span>Ember
           </button>
         </div>
@@ -498,7 +498,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>3. Clip Window (Full Song or Doorway)</span>
+          <span>3. Clip Window (Full Song or Excerpt)</span>
           <span id="totalDurLabel" style="color:var(--muted);font-weight:500;">00:00.0</span>
         </div>
         <canvas id="waveOverview" width="340" height="54" title="Click to set clip start offset"></canvas>
@@ -515,9 +515,9 @@
         </div>
         <div class="preset-btns">
           <button type="button" id="btnFullTrack">Full Song (0 → End)</button>
-          <button type="button" data-preset="71,17">Doorway 1 (1:11–1:28)</button>
-          <button type="button" data-preset="41,21">Doorway 2 (0:41–1:02)</button>
-          <button type="button" data-preset="139,17">Doorway 3 (2:19–2:36)</button>
+          <button type="button" data-preset="71,17">Clip 1 (1:11–1:28)</button>
+          <button type="button" data-preset="41,21">Clip 2 (0:41–1:02)</button>
+          <button type="button" data-preset="139,17">Clip 3 (2:19–2:36)</button>
         </div>
       </div>
 
@@ -565,17 +565,16 @@
         <div id="typoFields" style="display:none;flex-direction:column;gap:8px;">
           <label class="field">
             Upper Hook Text
-            <input type="text" id="topText" value="CHALK UP" />
+            <input type="text" id="topText" placeholder="Artist name" />
           </label>
           <label class="field">
             Lower Title Stamp
-            <input type="text" id="bottomText" value="LET'S GO" />
+            <input type="text" id="bottomText" placeholder="Song title" />
           </label>
         </div>
       </div>
 
       <div class="footer-credit">
-        Built for <a href="https://www.youtube.com/watch?v=4MVk4hjBH_I" target="_blank" rel="noopener">11 Monthly Listeners</a><br/>
         100% Client-Side • 320 kbps Audio Export • Zero Watermarks
       </div>
     </aside>
@@ -938,7 +937,7 @@
         waveCtx.fillStyle = '#5c5248';
         waveCtx.font = '11px sans-serif';
         waveCtx.textAlign = 'center';
-        waveCtx.fillText('Load .WAV / .MP3 to scrub full song or doorway slice', w / 2, h / 2 + 4);
+        waveCtx.fillText('Load a WAV or MP3 to select a clip', w / 2, h / 2 + 4);
         return;
       }
 
@@ -1177,7 +1176,7 @@
           const stamp = `${activeSliceStart.toFixed(0)}s-${(activeSliceStart + activeSliceDuration).toFixed(0)}s`;
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = `11ML_Visualizer_${canvas.width}x${canvas.height}_${stamp}.${ext}`;
+          a.download = `Audio_Visualizer_Tool_${canvas.width}x${canvas.height}_${stamp}.${ext}`;
           document.body.appendChild(a);
           a.click();
           a.remove();
