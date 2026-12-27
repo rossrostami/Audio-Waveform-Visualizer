@@ -439,9 +439,24 @@
           <button type="button" data-ratio="1:1">1:1 Square</button>
         </div>
         <div class="dropzone" id="artDrop">
-          <input type="file" id="artInput" accept="image/*" />
-          <div class="drop-label">🖼️ Drop Cover / Background Art</div>
+          <input type="file" id="artInput" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" />
+          <div class="drop-label">🖼️ / 🎬 Drop Background Image or Video</div>
           <div class="drop-sub" id="artName">Default dark gym spotlight stage active</div>
+        </div>
+        <div class="row" id="videoControlsRow" style="display:none;">
+          <label class="field">
+            Video Start (sec)
+            <input type="number" id="vidStartOffset" min="0" step="0.1" value="0.0" />
+          </label>
+          <label class="field">
+            Video Speed (Loops)
+            <select id="vidSpeed">
+              <option value="1" selected>1.0x Normal</option>
+              <option value="0.75">0.75x Cinematic</option>
+              <option value="0.5">0.5x Slow-Mo</option>
+              <option value="1.25">1.25x Fast</option>
+            </select>
+          </label>
         </div>
         <div class="dropzone" id="audioDrop">
           <input type="file" id="audioInput" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" />
@@ -582,6 +597,7 @@
     </section>
   </main>
 
+  <video id="bgVideoProxy" muted loop playsinline preload="auto" style="position:fixed;width:2px;height:2px;opacity:0.01;pointer-events:none;bottom:0;left:0;z-index:-1;"></video>
   <script>
     // =========================================================================
     // 1. INLINE 60HZ WEB WORKER PUMP (Prevents Background-Tab Freeze on Export)
@@ -687,7 +703,7 @@
       const py = Math.max(0, Math.min(canvas.height - 1, Math.floor(((e.clientY - rect.top) / rect.height) * canvas.height)));
 
       let data;
-      if (coverImg) {
+      if (coverType === 'image' && coverImg || (coverType === 'video' && bgVideo.readyState >= 2)) {
         sampleCanvas.width = canvas.width;
         sampleCanvas.height = canvas.height;
         drawCoverOntoContext(sampleCtx, canvas.width, canvas.height, 1.0);
@@ -748,6 +764,9 @@
     let isSynthPlaying = false;
 
     let coverImg = null;
+    let coverType = 'none'; // 'none' | 'image' | 'video'
+    let coverObjectUrl = null;
+    const bgVideo = document.getElementById('bgVideoProxy');
     let monitorOn = true;
     let isPlaying = false;
     let isExporting = false;
@@ -962,22 +981,60 @@
       updateSliceReadout();
     });
 
+    function autoMatchAspectRatio(w, h) {
+      if (!w || !h || isExporting) return;
+      const r = w / h;
+      if (r > 1.45 && currentRatio !== '16:9') setAspectRatio('16:9');
+      else if (r < 0.72 && currentRatio !== '9:16') setAspectRatio('9:16');
+      else if (r >= 0.9 && r <= 1.1 && currentRatio !== '1:1') setAspectRatio('1:1');
+    }
+
     function handleArtFile(file) {
       if (!file) return;
+      if (coverObjectUrl) URL.revokeObjectURL(coverObjectUrl);
       const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        coverImg = img;
-        document.getElementById('artName').textContent = `${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
-        // Auto-match aspect ratio if obvious
-        const r = img.naturalWidth / img.naturalHeight;
-        if (!isExporting) {
-          if (r > 1.45 && currentRatio !== '16:9') setAspectRatio('16:9');
-          else if (r < 0.72 && currentRatio !== '9:16') setAspectRatio('9:16');
-          else if (r >= 0.9 && r <= 1.1 && currentRatio !== '1:1') setAspectRatio('1:1');
-        }
-      };
-      img.src = url;
+      coverObjectUrl = url;
+
+      const isVid = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
+      if (isVid) {
+        coverImg = null;
+        coverType = 'video';
+        document.getElementById('artName').textContent = `Loading video ${file.name}...`;
+        bgVideo.pause();
+        bgVideo.src = url;
+        bgVideo.muted = true;
+        bgVideo.volume = 0;
+        bgVideo.loop = true;
+        bgVideo.playbackRate = parseFloat(document.getElementById('vidSpeed').value) || 1.0;
+        bgVideo.onloadedmetadata = () => {
+          const vw = bgVideo.videoWidth;
+          const vh = bgVideo.videoHeight;
+          const vd = Number.isFinite(bgVideo.duration) ? `${bgVideo.duration.toFixed(1)}s loop` : 'video';
+          document.getElementById('artName').textContent = `🎬 ${file.name} (${vw}×${vh} • ${vd})`;
+          document.getElementById('videoControlsRow').style.display = 'grid';
+          autoMatchAspectRatio(vw, vh);
+          bgVideo.currentTime = Math.min(parseFloat(document.getElementById('vidStartOffset').value) || 0, Math.max(0, (bgVideo.duration || 0) - 0.1));
+          bgVideo.play().catch(() => {});
+        };
+        bgVideo.onerror = () => {
+          coverType = 'none';
+          document.getElementById('videoControlsRow').style.display = 'none';
+          document.getElementById('artName').textContent = 'Unsupported video codec (try H.264 .MP4 or .WebM)';
+        };
+      } else {
+        bgVideo.pause();
+        bgVideo.removeAttribute('src');
+        bgVideo.load();
+        document.getElementById('videoControlsRow').style.display = 'none';
+        const img = new Image();
+        img.onload = () => {
+          coverImg = img;
+          coverType = 'image';
+          document.getElementById('artName').textContent = `🖼️ ${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
+          autoMatchAspectRatio(img.naturalWidth, img.naturalHeight);
+        };
+        img.src = url;
+      }
     }
 
     async function handleAudioFile(file) {
@@ -1048,7 +1105,26 @@
       return '';
     }
 
-    function startSliceSession(exportVideo = false) {
+    async function syncBackgroundVideoForStart() {
+      if (coverType !== 'video' || !bgVideo.src) return;
+      bgVideo.muted = true;
+      bgVideo.volume = 0;
+      bgVideo.loop = true;
+      bgVideo.playbackRate = parseFloat(document.getElementById('vidSpeed').value) || 1.0;
+      const maxVid = Number.isFinite(bgVideo.duration) && bgVideo.duration > 0.2 ? bgVideo.duration - 0.1 : 0;
+      const targetTime = Math.min(maxVid, Math.max(0, parseFloat(document.getElementById('vidStartOffset').value) || 0));
+      if (Math.abs(bgVideo.currentTime - targetTime) > 0.05) {
+        await new Promise((resolve) => {
+          const done = () => { bgVideo.removeEventListener('seeked', done); resolve(); };
+          bgVideo.addEventListener('seeked', done, { once: true });
+          setTimeout(done, 250);
+          try { bgVideo.currentTime = targetTime; } catch (_) { resolve(); }
+        });
+      }
+      try { await bgVideo.play(); } catch (_) {}
+    }
+
+    async function startSliceSession(exportVideo = false) {
       ensureAudioGraph();
       if (!decodedBuffer) {
         alert('Drop your master .WAV or .MP3 file into Box 1 first!');
@@ -1060,6 +1136,8 @@
       activeSliceStart = Math.min(maxStart, Math.max(0, parseFloat(document.getElementById('clipStart').value) || 0));
       const requestedDur = Math.max(0.5, parseFloat(document.getElementById('clipDuration').value) || decodedBuffer.duration);
       activeSliceDuration = Math.min(requestedDur, decodedBuffer.duration - activeSliceStart);
+
+      await syncBackgroundVideoForStart();
 
       const src = audioCtx.createBufferSource();
       src.buffer = decodedBuffer;
@@ -1130,20 +1208,25 @@
       targetCtx.scale(scale, scale);
       targetCtx.translate(-W / 2, -H / 2);
 
-      if (coverImg) {
-        const imgRatio = coverImg.naturalWidth / coverImg.naturalHeight;
+      const hasVideoFrame = coverType === 'video' && bgVideo.readyState >= 2 && bgVideo.videoWidth > 0;
+      const hasImageFrame = coverType === 'image' && coverImg;
+      if (hasVideoFrame || hasImageFrame) {
+        const mediaEl = hasVideoFrame ? bgVideo : coverImg;
+        const mw = hasVideoFrame ? bgVideo.videoWidth : coverImg.naturalWidth;
+        const mh = hasVideoFrame ? bgVideo.videoHeight : coverImg.naturalHeight;
+        const mediaRatio = mw / mh;
         const canvasRatio = W / H;
         let dw = W, dh = H, dx = 0, dy = 0;
-        if (imgRatio > canvasRatio) {
+        if (mediaRatio > canvasRatio) {
           dh = H;
-          dw = H * imgRatio;
+          dw = H * mediaRatio;
           dx = (W - dw) / 2;
         } else {
           dw = W;
-          dh = W / imgRatio;
+          dh = W / mediaRatio;
           dy = (H - dh) / 2;
         }
-        targetCtx.drawImage(coverImg, dx, dy, dw, dh);
+        targetCtx.drawImage(mediaEl, dx, dy, dw, dh);
       } else {
         const rgb = hexToRgb(activeHex);
         const bgGrad = targetCtx.createRadialGradient(W * 0.5, H * 0.28, 25, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
@@ -1406,6 +1489,9 @@
     });
 
     document.getElementById('artInput').addEventListener('change', (e) => handleArtFile(e.target.files[0]));
+    document.getElementById('vidSpeed').addEventListener('change', (e) => {
+      if (coverType === 'video') bgVideo.playbackRate = parseFloat(e.target.value) || 1.0;
+    });
     document.getElementById('audioInput').addEventListener('change', (e) => handleAudioFile(e.target.files[0]));
 
     [['artDrop', handleArtFile], ['audioDrop', handleAudioFile]].forEach(([id, fn]) => {
