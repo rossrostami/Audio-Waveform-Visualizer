@@ -1,8 +1,10 @@
 # Audio Visualizer Tool
 
-[Open Audio Visualizer Tool](https://rossrostami.github.io/Audio-Waveform-Visualizer/) in your browser. Click **Test Drum Beat** to try it without loading any files.
-
 Turn a song and a photo or looping video into a music video. The waveform follows the music, and your media files stay in your browser.
+
+[![Audio Visualizer playing a 21-second clip of Afterglow with teal spectrum bars over a mountain sunset](./docs/audio-visualizer-preview.jpg)](https://rossrostami.github.io/Audio-Waveform-Visualizer/)
+
+[Open Audio Visualizer Tool](https://rossrostami.github.io/Audio-Waveform-Visualizer/) in your browser. Click **Test Drum Beat** to try it without loading any files.
 
 ## Make a video
 
